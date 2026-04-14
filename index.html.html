@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logística Fondiatta</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; }
+
+/* ═══════════════ EDITOR ═══════════════ */
+#editor { max-width: 920px; margin: 0 auto; padding: 24px; }
+
+.app-header { background: #1a1a2e; color: white; padding: 18px 24px; border-radius: 10px; margin-bottom: 20px; }
+.app-header h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+.app-header p { font-size: 12px; color: #aaaacc; margin-top: 4px; }
+.accent-bar { height: 3px; background: #e94560; border-radius: 2px; margin-top: 10px; }
+
+.top-bar { display: flex; gap: 14px; margin-bottom: 18px; }
+.top-bar .field { flex: 1; }
+.top-bar label { font-size: 12px; font-weight: 700; color: #555; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.top-bar input, .top-bar select { width: 100%; border: 1px solid #ddd; border-radius: 7px; padding: 9px 12px; font-size: 14px; background: white; color: #1a1a2e; }
+
+.section { background: white; border-radius: 10px; border: 1px solid #e0e0e0; margin-bottom: 16px; overflow: hidden; }
+.section-header { color: white; padding: 10px 16px; font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+.sh-blue  { background: #2d3561; }
+.sh-red   { background: #e94560; }
+.sh-amber { background: #a07010; }
+.section-body { padding: 14px; }
+
+table.et { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.et th { background: #f0f2f5; padding: 7px 8px; text-align: left; font-weight: 700; color: #555; border-bottom: 1px solid #ddd; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+table.et td { padding: 5px 3px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+table.et input, table.et select { width: 100%; border: 1px solid #ddd; border-radius: 5px; padding: 5px 7px; font-size: 12px; background: white; color: #1a1a2e; }
+table.et input:focus, table.et select:focus { outline: none; border-color: #2d3561; }
+
+.btn-add { display: inline-flex; align-items: center; gap: 5px; background: #e8f0fe; color: #2d3561; border: none; border-radius: 7px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+.btn-add:hover { background: #d0e0ff; }
+.btn-remove { background: transparent; color: #e94560; border: none; font-size: 17px; cursor: pointer; padding: 0 3px; line-height: 1; }
+
+.footer-bar { display: flex; justify-content: flex-end; padding: 14px 0 4px; }
+.btn-print { background: #e94560; color: white; padding: 13px 30px; font-size: 15px; border-radius: 9px; border: none; cursor: pointer; font-weight: 700; letter-spacing: .5px; }
+.btn-print:hover { background: #c73350; }
+
+/* ═══════════════ PRINT ═══════════════ */
+#print-area { display: none; }
+
+@media print {
+  @page { size: A3 landscape; margin: 10mm 12mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: white; font-family: Arial, sans-serif; }
+  #editor { display: none !important; }
+  #print-area { display: block !important; }
+
+  .p-header { background: #1a1a2e; padding: 11px 16px 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .p-header-left h1 { color: white; font-size: 28px; font-weight: 900; letter-spacing: 2px; line-height: 1; }
+  .p-header-left p { color: #8888aa; font-size: 11px; margin-top: 3px; }
+  .p-header-right { color: #ccccee; font-size: 22px; font-weight: 700; text-align: right; line-height: 1.2; }
+  .p-header-right small { display: block; color: #7777aa; font-size: 11px; font-weight: 400; }
+
+  .p-accent { height: 5px; background: #e94560; margin-bottom: 10px; }
+
+  .p-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .p-block { margin-bottom: 10px; }
+
+  .p-block-title { padding: 8px 12px; font-size: 14px; font-weight: 900; letter-spacing: .8px; color: white; text-transform: uppercase; }
+  .p-block-title.blue  { background: #2d3561; }
+  .p-block-title.red   { background: #e94560; }
+  .p-block-title.amber { background: #a07010; }
+  .p-block-title.dark  { background: #1a1a2e; }
+
+  .p-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .p-table th { background: #e8eaf0; color: #333; padding: 6px 7px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; border: 1px solid #ccc; }
+  .p-table td { padding: 8px 7px; border: 1px solid #ddd; vertical-align: top; line-height: 1.4; }
+  .p-table tr:nth-child(even) td { background: #f5f6fb; }
+  .p-table td b { font-size: 15px; }
+
+  .chk { display: inline-block; width: 14px; height: 14px; border: 2px solid #888; border-radius: 3px; vertical-align: middle; }
+
+  .b-urgente { background: #ffd0d0; color: #900; font-weight: 900; font-size: 12px; padding: 3px 8px; border-radius: 3px; text-transform: uppercase; }
+  .b-normal  { background: #d4edda; color: #155724; font-size: 12px; padding: 3px 8px; border-radius: 3px; }
+  .b-pending { background: #fff3cd; color: #856404; font-size: 12px; padding: 3px 8px; border-radius: 3px; }
+
+  .p-footer { background: #1a1a2e; color: #7777aa; font-size: 10px; padding: 5px 14px; display: flex; justify-content: space-between; margin-top: 10px; }
+  .p-footer span { color: #aaaacc; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ EDITOR ════════════ -->
+<div id="editor">
+  <div class="app-header">
+    <h1>LOGISTICA FONDIATTA</h1>
+    <p>Completá los datos y apretá imprimir — el cartel sale listo para pegar en el galpón</p>
+    <div class="accent-bar"></div>
+    <p style="margin-top:10px;font-size:11px;color:#7777aa;">Para cargar desde un mensaje de WhatsApp: pegalo en el chat de Claude y te devuelve este archivo con todo cargado.</p>
+  </div>
+
+  <div class="top-bar">
+    <div class="field">
+      <label>Día</label>
+      <select id="dia">
+        <option>Lunes</option><option>Martes</option><option>Miercoles</option>
+        <option>Jueves</option><option>Viernes</option><option>Sabado</option><option>Domingo</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Fecha</label>
+      <input type="date" id="fecha">
+    </div>
+    <div class="field" style="flex:2">
+      <label>Nota general (opcional)</label>
+      <input type="text" id="nota-general" placeholder="Ej: Día largo, cuidado con el tráfico">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header sh-blue">■ OPERACIONES DE CARGA Y RETIRO</div>
+    <div class="section-body">
+      <table class="et">
+        <thead><tr>
+          <th style="width:22%">Tarea / Evento</th>
+          <th style="width:10%">Horario carga</th>
+          <th style="width:11%">Hay que estar</th>
+          <th style="width:10%">Horario retiro</th>
+          <th style="width:14%">Vehículo(s)</th>
+          <th style="width:12%">Dirección</th>
+          <th>Notas</th>
+          <th style="width:3%"></th>
+        </tr></thead>
+        <tbody id="ops-body"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow('ops')">+ Agregar fila</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header sh-red">■ ENTREGAS DEL DÍA</div>
+    <div class="section-body">
+      <table class="et">
+        <thead><tr>
+          <th style="width:28%">Cliente / Destino</th>
+          <th style="width:14%">Horario</th>
+          <th style="width:16%">Dirección</th>
+          <th style="width:13%">Prioridad</th>
+          <th>Notas</th>
+          <th style="width:3%"></th>
+        </tr></thead>
+        <tbody id="ent-body"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow('ent')">+ Agregar fila</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header sh-amber">■ NOTAS IMPORTANTES</div>
+    <div class="section-body">
+      <table class="et">
+        <thead><tr><th>Nota</th><th style="width:3%"></th></tr></thead>
+        <tbody id="notas-body"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow('notas')">+ Agregar nota</button>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="btn-print" onclick="imprimir()">Imprimir cartel para el galpón →</button>
+  </div>
+</div>
+
+<!-- ════════════ PRINT ════════════ -->
+<div id="print-area">
+  <div class="p-header">
+    <div class="p-header-left">
+      <h1>LOGISTICA FONDIATTA</h1>
+      <p>Hoja de operaciones diarias — imprimir y pegar en el galpon</p>
+    </div>
+    <div class="p-header-right">
+      <span id="p-dia">LUNES</span>
+      <small id="p-fecha"></small>
+    </div>
+  </div>
+  <div class="p-accent"></div>
+
+  <div class="p-body">
+    <!-- IZQUIERDA -->
+    <div>
+      <div class="p-block">
+        <div class="p-block-title blue">■ Operaciones de carga y retiro</div>
+        <table class="p-table">
+          <thead><tr>
+            <th style="width:20%">Evento / Tarea</th>
+            <th style="width:9%">Carga</th>
+            <th style="width:10%">Hay que estar</th>
+            <th style="width:9%">Retiro</th>
+            <th style="width:14%">Vehículo</th>
+            <th style="width:12%">Dirección</th>
+            <th>Notas</th>
+            <th style="width:5%">OK</th>
+          </tr></thead>
+          <tbody id="p-ops-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DERECHA -->
+    <div>
+      <div class="p-block">
+        <div class="p-block-title red">■ Entregas del dia</div>
+        <table class="p-table">
+          <thead><tr>
+            <th style="width:28%">Cliente / Destino</th>
+            <th style="width:14%">Horario</th>
+            <th style="width:15%">Dirección</th>
+            <th style="width:12%">Prioridad</th>
+            <th>Notas</th>
+            <th style="width:5%">OK</th>
+          </tr></thead>
+          <tbody id="p-ent-body"></tbody>
+        </table>
+      </div>
+      <div class="p-block">
+        <div class="p-block-title amber">■ Notas importantes</div>
+        <table class="p-table">
+          <tbody id="p-notas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-footer">
+    <span>FONDIATTA — Logistica Operativa</span>
+    <span id="p-nota-pie"></span>
+    <span>Impreso para el galpon | Actualizar diariamente</span>
+  </div>
+</div>
+
+<script>
+  document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+
+  function esc(s) { return (s||'').replace(/"/g,'&quot;'); }
+
+  function addRow(type, vals=[]) {
+    const tbody = document.getElementById(type==='ops'?'ops-body':type==='ent'?'ent-body':'notas-body');
+    const tr = document.createElement('tr');
+    if (type==='ops') {
+      tr.innerHTML = `
+        <td><input type="text" value="${esc(vals[0])}" placeholder="Evento o tarea"></td>
+        <td><input type="text" value="${esc(vals[1])}" placeholder="05:15"></td>
+        <td><input type="text" value="${esc(vals[2])}" placeholder="06:00"></td>
+        <td><input type="text" value="${esc(vals[3])}" placeholder="17:00"></td>
+        <td><input type="text" value="${esc(vals[4])}" placeholder="Ej: Master + Lean"></td>
+        <td><input type="text" value="${esc(vals[5])}" placeholder="Dirección"></td>
+        <td><input type="text" value="${esc(vals[6])}" placeholder="Notas"></td>
+        <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+    } else if (type==='ent') {
+      const p = vals[3]||'Normal';
+      tr.innerHTML = `
+        <td><input type="text" value="${esc(vals[0])}" placeholder="Cliente o destino"></td>
+        <td><input type="text" value="${esc(vals[1])}" placeholder="12:30"></td>
+        <td><input type="text" value="${esc(vals[2])}" placeholder="Dirección"></td>
+        <td><select>
+          <option${p==='Normal'?' selected':''}>Normal</option>
+          <option${p==='URGENTE'?' selected':''}>URGENTE</option>
+          <option${p==='A confirmar'?' selected':''}>A confirmar</option>
+        </select></td>
+        <td><input type="text" value="${esc(vals[4])}" placeholder="Notas"></td>
+        <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+    } else {
+      tr.innerHTML = `
+        <td><input type="text" value="${esc(vals[0])}" placeholder="Nota importante..." style="width:100%"></td>
+        <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+    }
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById('dia').value = 'Miercoles';
+  document.getElementById('fecha').value = '2026-04-15';
+
+  [
+    ["Summit Dia 2","05:30","—","—","Master","—","Gaston. Llevar 3 bolsas de hielo desde galpón."],
+    ["Danone","06:45","—","15:00","—","—","Marian."],
+    ["Tienda Nube","09:00","—","15:00","Kangoo","—","Mario o Lean. Llevar 2 bolsas de hielo desde galpón."],
+  ].forEach(r=>addRow('ops',r));
+
+  [
+    ["Hikvision","08:30","—","Normal",""],
+    ["Ceoderma","09:00","—","Normal",""],
+    ["Tienda Nube Top Rentals","09:40","—","Normal",""],
+    ["Allaria Fondos","11:00","—","Normal",""],
+    ["Merienda Danone","16:30","—","Normal",""],
+    ["TDN - Lucio Fernandez","10:00 - 12:00","—","Normal",""],
+    ["WLF Ailu","14:00 - 16:00","—","Normal",""],
+  ].forEach(r=>addRow('ent',r));
+
+  [
+    ["Llevar 3 bolsas de hielo para Summit desde el galpón"],
+    ["Llevar 2 bolsas de hielo para Tienda Nube desde el galpón"],
+  ].forEach(r=>addRow('notas',r));
+
+  function imprimir() {
+    const dia = document.getElementById('dia').value.toUpperCase();
+    const fecha = document.getElementById('fecha').value;
+    const nota = document.getElementById('nota-general').value;
+
+    document.getElementById('p-dia').textContent = dia;
+    document.getElementById('p-nota-pie').textContent = nota;
+    if (fecha) {
+      const d = new Date(fecha+'T12:00:00');
+      document.getElementById('p-fecha').textContent =
+        d.toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+    }
+
+    const ob = document.getElementById('p-ops-body');
+    ob.innerHTML = '';
+    document.querySelectorAll('#ops-body tr').forEach(tr => {
+      const f = tr.querySelectorAll('input,select');
+      const v = i => f[i]?.value||'';
+      const row = document.createElement('tr');
+      row.innerHTML = `<td><b>${v(0)}</b></td><td>${v(1)}</td><td>${v(2)}</td><td>${v(3)}</td><td>${v(4)}</td><td>${v(5)}</td><td>${v(6)}</td><td style="text-align:center"><span class="chk"></span></td>`;
+      ob.appendChild(row);
+    });
+
+    const eb = document.getElementById('p-ent-body');
+    eb.innerHTML = '';
+    document.querySelectorAll('#ent-body tr').forEach(tr => {
+      const f = tr.querySelectorAll('input,select');
+      const v = i => f[i]?.value||'';
+      const p = v(3);
+      const badge = p==='URGENTE'
+        ? `<span class="b-urgente">URGENTE</span>`
+        : p==='A confirmar'
+        ? `<span class="b-pending">A confirmar</span>`
+        : `<span class="b-normal">Normal</span>`;
+      const row = document.createElement('tr');
+      row.innerHTML = `<td><b>${v(0)}</b></td><td>${v(1)}</td><td>${v(2)}</td><td>${badge}</td><td>${v(4)}</td><td style="text-align:center"><span class="chk"></span></td>`;
+      eb.appendChild(row);
+    });
+
+    const nb = document.getElementById('p-notas-body');
+    nb.innerHTML = '';
+    document.querySelectorAll('#notas-body tr').forEach(tr => {
+      const val = tr.querySelector('input')?.value||'';
+      if (!val.trim()) return;
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${val}</td>`;
+      nb.appendChild(row);
+    });
+
+    window.print();
+  }
+</script>
+</body>
+</html>
